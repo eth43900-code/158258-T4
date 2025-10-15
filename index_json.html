@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profiles</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .user-profile {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .user-name {
+            color: #2c3e50;
+            margin: 0;
+        }
+        .user-email {
+            color: #7f8c8d;
+        }
+        .info-section {
+            margin: 15px 0;
+        }
+        .info-section h4 {
+            color: #34495e;
+            margin-bottom: 8px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .info-item {
+            margin: 5px 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .badge-true {
+            background-color: #27ae60;
+            color: white;
+        }
+        .badge-false {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .badge-theme {
+            background-color: #3498db;
+            color: white;
+        }
+        .badge-language {
+            background-color: #9b59b6;
+            color: white;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+    </style>
+</head>
+<body>
+<h1>👥 User Profiles</h1>
+<div id="userContainer">
+    <div class="loading">Loading user profiles...</div>
+</div>
+
+<script>
+    // Fetch and display JSON data
+    fetch('userProfiles.json')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Fetch error: ' + response.status);
+            }
+            return response.json();
+        })
+        .then(jsonData => {
+            const userContainer = document.getElementById('userContainer');
+            userContainer.innerHTML = ''; // Clear loading message
+
+            // Display each user profile
+            jsonData.users.forEach(user => {
+                const userElement = document.createElement('div');
+                userElement.className = 'user-profile';
+
+                userElement.innerHTML = `
+                        <div class="user-header">
+                            <div>
+                                <h2 class="user-name">${user.firstName} ${user.lastName}</h2>
+                                <p class="user-email">${user.email}</p>
+                            </div>
+                            <div>
+                                <span class="badge ${user.preferences.subscription ? 'badge-true' : 'badge-false'}">
+                                    ${user.preferences.subscription ? 'Subscribed' : 'Not Subscribed'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="info-section">
+                            <h4>📅 Personal Information</h4>
+                            <div class="info-grid">
+                                <div class="info-item"><strong>Date of Birth:</strong> ${user.dateOfBirth}</div>
+                            </div>
+                        </div>
+
+                        <div class="info-section">
+                            <h4>🏠 Address</h4>
+                            <div class="info-grid">
+                                <div class="info-item"><strong>Street:</strong> ${user.address.street}</div>
+                                <div class="info-item"><strong>City:</strong> ${user.address.city}</div>
+                                <div class="info-item"><strong>State:</strong> ${user.address.state}</div>
+                                <div class="info-item"><strong>ZIP Code:</strong> ${user.address.zipCode}</div>
+                            </div>
+                        </div>
+
+                        <div class="info-section">
+                            <h4>⚙️ Preferences</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <strong>Theme:</strong>
+                                    <span class="badge badge-theme">${user.preferences.theme}</span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Language:</strong>
+                                    <span class="badge badge-language">${user.preferences.language}</span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>Notifications:</strong>
+                                    <span class="badge ${user.preferences.notifications ? 'badge-true' : 'badge-false'}">
+                                        ${user.preferences.notifications ? 'Enabled' : 'Disabled'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                userContainer.appendChild(userElement);
+            });
+        })
+        .catch(error => {
+            console.error('Fetch error: ' + error.message);
+            document.getElementById('userContainer').innerHTML =
+                '<div class="error">Error loading user profiles: ' + error.message + '</div>';
+        });
+</script>
+</body>
+</html>
